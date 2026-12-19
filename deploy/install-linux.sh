@@ -12,7 +12,7 @@ if [[ $mode == --image ]]; then
  shopt -s nullglob
  packages=("$src/packages/"*.deb)
  if (( ${#packages[@]} )); then
-  apt-get -y --no-download --no-install-recommends install "${packages[@]}"
+  apt-get -y --no-install-recommends install "${packages[@]}"
  fi
 else
  apt-get update
