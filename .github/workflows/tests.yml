@@ -1,0 +1,17 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -q
+      - run: |
+          for f in test_*_ui.js; do node "$f"; done
+          for f in static/*.js; do node --check "$f"; done
+          python3 deploy/check-clean.py
+      - run: |
+          javac -d /tmp/audidash-java companion/app/src/main/java/com/sq5garage/companion/ObdMode01.java companion/tests/ObdMode01Test.java
+          java -cp /tmp/audidash-java com.sq5garage.companion.ObdMode01Test

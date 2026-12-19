@@ -1,0 +1,54 @@
+name: Build and publish AudiDash appliance
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release version tag (for example v1.0.0)
+        required: true
+        default: v1.0.0
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency:
+  group: audidash-release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate source and synthetic data tests
+        run: |
+          python3 -m unittest discover -q
+          for f in test_*_ui.js; do node "$f"; done
+          for f in static/*.js; do node --check "$f"; done
+          python3 deploy/check-clean.py
+      - name: Install image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-utils qemu-system-x86 ovmf libguestfs-tools cloud-image-utils
+      - name: Build clean Debian VHDX
+        run: bash deploy/build-vhdx.sh dist
+      - name: Validate UEFI boot and fresh dashboard
+        run: bash deploy/smoke-vhdx.sh dist/AudiDash.vhdx
+      - name: Package deployment instructions
+        run: |
+          cp deploy/New-AudiDashVM.ps1 dist/
+          cp README.md dist/DEPLOYMENT.md
+          git archive --format=zip --prefix=AudiDash/ HEAD > dist/AudiDash-source.zip
+          (cd dist; sha256sum AudiDash.vhdx AudiDash-source.zip New-AudiDashVM.ps1 DEPLOYMENT.md image-info.json BUILD-PROVENANCE.txt > SHA256SUMS)
+      - name: Publish verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISPATCH_TAG: ${{ inputs.tag }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          tag="$REF_NAME"
+          if [ "$EVENT_NAME" = workflow_dispatch ]; then tag="$DISPATCH_TAG"; fi
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]
+          gh release create "$tag" dist/AudiDash.vhdx dist/AudiDash-source.zip dist/New-AudiDashVM.ps1 dist/DEPLOYMENT.md dist/SHA256SUMS dist/image-info.json dist/BUILD-PROVENANCE.txt \
+            --target "$GITHUB_SHA" --title "AudiDash $tag" \
+            --notes "Clean Debian 13 Hyper-V Gen2 appliance. Source tests and UEFI boot smoke test passed; review deployment instructions and verify SHA256SUMS before attaching the VHDX. No owner data or preconfigured network identities."
