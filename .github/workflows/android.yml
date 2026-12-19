@@ -48,10 +48,14 @@ jobs:
           mkdir -p /tmp/audidash-java
           javac -d /tmp/audidash-java companion/app/src/main/java/com/sq5garage/companion/ObdMode01.java companion/tests/ObdMode01Test.java
           java -cp /tmp/audidash-java com.sq5garage.companion.ObdMode01Test
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+          log-accepted-android-sdk-licenses: false
       - name: Build release APK
         working-directory: companion
         run: |
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
           gradle --no-daemon --stacktrace :app:assembleRelease :app:lintRelease
       - name: Sign and verify APK
         env:
@@ -77,7 +81,7 @@ jobs:
             apk=AudiDash.apk
             kind='Release signed with the dedicated AudiDash signing certificate.'
           fi
-          tools="$ANDROID_HOME/build-tools/35.0.0"
+          tools="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0"
           "$tools/zipalign" -f 4 companion/app/build/outputs/apk/release/app-release-unsigned.apk "$work/aligned.apk"
           "$tools/apksigner" sign --ks "$work/key.p12" --ks-type PKCS12 --ks-key-alias audidash --ks-pass env:AUDIDASH_KEYSTORE_PASSWORD --key-pass env:AUDIDASH_KEYSTORE_PASSWORD --out "dist/$apk" "$work/aligned.apk"
           "$tools/zipalign" -c 4 "dist/$apk"
