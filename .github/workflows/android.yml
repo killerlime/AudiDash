@@ -6,6 +6,10 @@ on:
         description: Existing AudiDash release tag
         required: true
         default: v1.0.0
+      source_commit:
+        description: Optional immutable source commit SHA for a companion maintenance update to an existing release
+        required: false
+        default: ''
       preview:
         description: Use an ephemeral signing key for an installable preview only (updates may require reinstalling)
         type: boolean
@@ -24,7 +28,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
+          SOURCE_COMMIT: ${{ inputs.source_commit }}
         run: |
+          if [ -n "$SOURCE_COMMIT" ]; then [[ "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]]; fi
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fxq 'AudiDash.apk'; then
@@ -33,7 +39,7 @@ jobs:
           fi
       - uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ inputs.source_commit || inputs.tag }}
           persist-credentials: false
       - uses: actions/setup-java@v4
         with:
@@ -56,7 +62,10 @@ jobs:
       - name: Build release APK
         working-directory: companion
         run: |
-          gradle --no-daemon --stacktrace :app:assembleRelease :app:lintRelease
+          if ! gradle --no-daemon --stacktrace :app:assembleRelease :app:lintRelease; then
+            find app/build -name 'lint-results-release.txt' -exec cat {} \;
+            exit 1
+          fi
       - name: Sign and verify APK
         env:
           AUDIDASH_KEYSTORE_BASE64: ${{ secrets.AUDIDASH_KEYSTORE_BASE64 }}
@@ -83,7 +92,7 @@ jobs:
           fi
           tools="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0"
           "$tools/zipalign" -f 4 companion/app/build/outputs/apk/release/app-release-unsigned.apk "$work/aligned.apk"
-          "$tools/apksigner" sign --ks "$work/key.p12" --ks-type PKCS12 --ks-key-alias audidash --ks-pass env:AUDIDASH_KEYSTORE_PASSWORD --key-pass env:AUDIDASH_KEYSTORE_PASSWORD --out "dist/$apk" "$work/aligned.apk"
+          "$tools/apksigner" sign --ks "$work/key.p12" --ks-type PKCS12 --ks-pass env:AUDIDASH_KEYSTORE_PASSWORD --key-pass env:AUDIDASH_KEYSTORE_PASSWORD --out "dist/$apk" "$work/aligned.apk"
           "$tools/zipalign" -c 4 "dist/$apk"
           "$tools/apksigner" verify --verbose --print-certs "dist/$apk" > "$work/verification.txt"
           "$tools/aapt" dump badging "dist/$apk" > "$work/badging.txt"
@@ -97,7 +106,8 @@ jobs:
             echo "$kind"
             cat "$work/badging.txt" "$work/verification.txt"
           } > "dist/${apk%.apk}-BUILD.txt"
-          (cd dist; sha256sum "$apk" "${apk%.apk}-BUILD.txt" > "${apk%.apk}-SHA256SUMS")
+          git archive --format=zip --prefix=AudiDash-APK-source/ HEAD > "dist/${apk%.apk}-APK-source.zip"
+          (cd dist; sha256sum "$apk" "${apk%.apk}-BUILD.txt" "${apk%.apk}-APK-source.zip" > "${apk%.apk}-SHA256SUMS")
       - name: Attach verified APK and checksums
         env:
           GH_TOKEN: ${{ github.token }}
@@ -105,4 +115,4 @@ jobs:
           PREVIEW: ${{ inputs.preview }}
         run: |
           if [ "$PREVIEW" = true ]; then stem=AudiDash-preview; else stem=AudiDash; fi
-          gh release upload "$RELEASE_TAG" "dist/$stem.apk" "dist/$stem-BUILD.txt" "dist/$stem-SHA256SUMS" --repo "$GITHUB_REPOSITORY"
+          gh release upload "$RELEASE_TAG" "dist/$stem.apk" "dist/$stem-BUILD.txt" "dist/$stem-SHA256SUMS" "dist/$stem-APK-source.zip" --repo "$GITHUB_REPOSITORY"

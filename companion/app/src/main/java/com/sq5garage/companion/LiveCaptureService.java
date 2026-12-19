@@ -64,7 +64,7 @@ public final class LiveCaptureService extends Service {
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm != null) {
             NotificationChannel channel = new NotificationChannel(CHANNEL, "Live OBD logging", NotificationManager.IMPORTANCE_LOW);
-            channel.setDescription("Visible whenever SQ5 Garage is reading the OBD adapter.");
+            channel.setDescription("Visible whenever AudiDash is reading the OBD adapter.");
             nm.createNotificationChannel(channel);
         }
     }
@@ -75,7 +75,7 @@ public final class LiveCaptureService extends Service {
         PendingIntent stop = PendingIntent.getService(this, NOTE + 1, new Intent(this, LiveCaptureService.class).setAction(STOP),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_notify_sync)
-                .setContentTitle("SQ5 Garage · Live recording").setContentText(text)
+                .setContentTitle("AudiDash · Live recording").setContentText(text)
                 .setOnlyAlertOnce(true).setOngoing(true).setContentIntent(open)
                 .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause, "Stop logging", stop).build())
                 .build();
@@ -124,7 +124,7 @@ public final class LiveCaptureService extends Service {
         try {
             PowerManager power = getSystemService(PowerManager.class);
             if (power != null) {
-                wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "SQ5Garage:LiveCapture");
+                wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "AudiDash:LiveCapture");
                 wakeLock.acquire(MAX_CAPTURE_MS + 120_000);
             }
         } catch (RuntimeException ignored) { /* Foreground capture may continue while awake. */ }
@@ -156,6 +156,11 @@ public final class LiveCaptureService extends Service {
             q = new LiveStore(this);
             if (q.pendingBytes() >= LiveStore.MAX_PENDING_BYTES)
                 throw new IOException("Local telemetry queue full.");
+            // Check again on the worker immediately before using Bluetooth APIs.
+            // The foreground-service start check is not sufficient if permission
+            // was revoked between starting the service and entering this worker.
+            if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED)
+                throw new SecurityException("Bluetooth connect permission revoked");
             BluetoothManager manager = getSystemService(BluetoothManager.class);
             BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
             if (adapter == null || !adapter.isEnabled()) throw new IOException("Bluetooth disabled.");
@@ -225,9 +230,10 @@ public final class LiveCaptureService extends Service {
                 // Avoid a tight loop if the adapter answers instantly; timestamp each real response.
                 if (!stopping.get()) SystemClock.sleep(Math.max(50, 900 - (SystemClock.elapsedRealtime() - now)));
             }
+        } catch (SecurityException e) {
+            outcome = "Bluetooth permission lost. Capture ended and saved packets retained.";
         } catch (Exception e) {
             if (!stopping.get()) outcome = "Capture ended (adapter disconnected, unsupported response, or local storage/permission issue). Saved packets retained. Restart manually when parked.";
-            if (e instanceof SecurityException) outcome = "Bluetooth permission lost. Capture ended and saved packets retained.";
         } finally {
             ObdReader obd = reader;
             if (obd != null) obd.close();

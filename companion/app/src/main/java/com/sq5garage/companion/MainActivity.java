@@ -63,7 +63,7 @@ public final class MainActivity extends Activity {
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
 
-        TextView title = text(root, "SQ5 GARAGE", 28, TEXT);
+        TextView title = text(root, "AUDIDASH", 28, TEXT);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         text(root, "Live telemetry & recording companion", 16, MUTED);
         space(root, 15);
@@ -219,26 +219,38 @@ public final class MainActivity extends Activity {
 
     private void chooseAdapter() {
         if (LiveCaptureService.active()) return;
+        // Recheck immediately before using paired-device APIs: permission may
+        // change after the initial request or while the activity was paused.
+        if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+            Toast.makeText(this, "Bluetooth permission required. Enable it while parked.", Toast.LENGTH_LONG).show();
+            return;
+        }
         try {
             BluetoothManager manager = getSystemService(BluetoothManager.class);
             BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
             if (adapter == null || !adapter.isEnabled()) throw new IllegalStateException("Turn Bluetooth on and pair the OBDLink in Android Settings.");
             List<BluetoothDevice> paired = new ArrayList<>(adapter.getBondedDevices());
             if (paired.isEmpty()) throw new IllegalStateException("Pair your OBDLink adapter in Android Settings first.");
-            paired.sort(Comparator.comparing(d -> {
+            Map<BluetoothDevice, String> names = new HashMap<>();
+            for (BluetoothDevice d : paired) {
                 String name = d.getName();
-                return (name == null ? "" : name).toLowerCase(Locale.ROOT);
-            }));
+                names.put(d, name == null ? "" : name);
+            }
+            paired.sort(Comparator.comparing(d -> names.get(d).toLowerCase(Locale.ROOT)));
             CharSequence[] labels = new CharSequence[paired.size()];
+            String[] addresses = new String[paired.size()];
             for (int n=0;n<paired.size();n++) {
-                String name = paired.get(n).getName();
+                String name = names.get(paired.get(n));
                 String addr = paired.get(n).getAddress();
+                addresses[n] = addr;
                 labels[n] = (name == null || name.isEmpty() ? "Paired Bluetooth device" : name)
                         + (addr == null || addr.length() < 5 ? "" : " · " + addr.substring(addr.length()-5));
             }
             new AlertDialog.Builder(this).setTitle("Choose paired OBDLink adapter")
-                    .setItems(labels, (dialog, which) -> confirmLive(paired.get(which).getAddress(), labels[which].toString()))
+                    .setItems(labels, (dialog, which) -> confirmLive(addresses[which], labels[which].toString()))
                     .setNegativeButton("Cancel", null).show();
+        } catch (SecurityException e) {
+            Toast.makeText(this, "Bluetooth permission was revoked. Enable it while parked.", Toast.LENGTH_LONG).show();
         } catch (RuntimeException e) {
             Toast.makeText(this, "Bluetooth unavailable. Check pairing and permissions while parked.", Toast.LENGTH_LONG).show();
         }
