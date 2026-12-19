@@ -96,7 +96,7 @@ Use the reported HTTPS name in the browser and the companion app. The server val
 ## Logging and services
 
 - **Car Scanner:** export a completed CSV or BRC recording and import it using the browser. Duplicate files are identified by SHA-256. BRC decoding is best effort; unsupported recordings remain archived for review.
-- **Phone companion:** see [companion setup](companion/README.md). It is not affiliated with the Car Scanner app. Choose a supported Bluetooth ELM327-compatible adapter and verify signals against the actual ECU.
+- **Phone companion:** download the signed APK from [Releases](https://github.com/killerlime/AudiDash/releases) when available, verify its separate checksum, and see [companion setup](companion/README.md). It is not affiliated with the Car Scanner app. Choose a supported Bluetooth ELM327-compatible adapter and verify signals against the actual ECU.
 - **Wi-Fi collector:** see [collector setup](docs/COLLECTOR.md) for optional read-only collection from an explicitly paired phone on its private LAN. No ADB pairing, service or port is enabled in the appliance.
 - **Odometer:** enter the cluster mileage manually by default. Automatic promotion is deliberately off until a vehicle-specific policy is verified. See [privacy and odometer notes](docs/PRIVACY.md).
 - **About:** a blank private research page is intentional. Create your own `about_vehicle_public.json` using the [schema notes](docs/PRIVACY.md) and keep it in the data directory, never in the repository.

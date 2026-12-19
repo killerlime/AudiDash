@@ -11,7 +11,7 @@ secret_patterns=[
  re.compile(r"\b(?=[A-HJ-NPR-Z0-9]{17}\b)(?=[A-HJ-NPR-Z0-9]*[A-HJ-NPR-Z])[A-HJ-NPR-Z0-9]{13}[0-9]{4}\b"),
 ]
 blocked={"about_vehicle_public.json","odometer_config.json","collector.json","sync_status.json","collector_state.json","id_rsa","id_ed25519","adbkey",".env"}
-suffixes={".sqlite",".sqlite3",".db",".brc",".csv",".vhdx",".vhd",".qcow2",".apk",".jks",".keystore",".pem",".zip",".log",".jpg",".png"}
+suffixes={".sqlite",".sqlite3",".db",".brc",".csv",".vhdx",".vhd",".qcow2",".apk",".jks",".keystore",".p12",".pfx",".pem",".zip",".log",".jpg",".png"}
 bad=[]
 for f in root.rglob("*"):
  if not f.is_file() or any(i in f.relative_to(root).parts for i in (".git","__pycache__","dist","build",".gradle")):continue

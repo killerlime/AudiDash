@@ -1,0 +1,104 @@
+name: Build and publish Android companion
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing AudiDash release tag
+        required: true
+        default: v1.0.0
+      preview:
+        description: Use an ephemeral signing key for an installable preview only (updates may require reinstalling)
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: audidash-android-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Validate existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fxq 'AudiDash.apk'; then
+            echo 'A production APK already exists for this release. Use a new release tag for changes.' >&2
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Validate clean public source and OBD regression test
+        run: |
+          python3 deploy/check-clean.py
+          mkdir -p /tmp/audidash-java
+          javac -d /tmp/audidash-java companion/app/src/main/java/com/sq5garage/companion/ObdMode01.java companion/tests/ObdMode01Test.java
+          java -cp /tmp/audidash-java com.sq5garage.companion.ObdMode01Test
+      - name: Build release APK
+        working-directory: companion
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          gradle --no-daemon --stacktrace :app:assembleRelease :app:lintRelease
+      - name: Sign and verify APK
+        env:
+          AUDIDASH_KEYSTORE_BASE64: ${{ secrets.AUDIDASH_KEYSTORE_BASE64 }}
+          AUDIDASH_KEYSTORE_PASSWORD: ${{ secrets.AUDIDASH_KEYSTORE_PASSWORD }}
+          PREVIEW: ${{ inputs.preview }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          mkdir -p dist
+          if [ "$PREVIEW" = true ]; then
+            export AUDIDASH_KEYSTORE_PASSWORD="$(openssl rand -hex 32)"
+            echo "::add-mask::$AUDIDASH_KEYSTORE_PASSWORD"
+            keytool -genkeypair -storetype PKCS12 -keystore "$work/key.p12" -storepass:env AUDIDASH_KEYSTORE_PASSWORD -keypass:env AUDIDASH_KEYSTORE_PASSWORD -alias audidash -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=AudiDash Preview'
+            apk=AudiDash-preview.apk
+            kind='Installable preview; signing key is temporary. Future updates may require uninstalling.'
+          else
+            test -n "$AUDIDASH_KEYSTORE_BASE64" && test -n "$AUDIDASH_KEYSTORE_PASSWORD" || { echo 'Configure the dedicated AudiDash signing secrets first.' >&2; exit 1; }
+            printf '%s' "$AUDIDASH_KEYSTORE_BASE64" | base64 --decode > "$work/key.p12"
+            apk=AudiDash.apk
+            kind='Release signed with the dedicated AudiDash signing certificate.'
+          fi
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/zipalign" -f 4 companion/app/build/outputs/apk/release/app-release-unsigned.apk "$work/aligned.apk"
+          "$tools/apksigner" sign --ks "$work/key.p12" --ks-type PKCS12 --ks-key-alias audidash --ks-pass env:AUDIDASH_KEYSTORE_PASSWORD --key-pass env:AUDIDASH_KEYSTORE_PASSWORD --out "dist/$apk" "$work/aligned.apk"
+          "$tools/zipalign" -c 4 "dist/$apk"
+          "$tools/apksigner" verify --verbose --print-certs "dist/$apk" > "$work/verification.txt"
+          "$tools/aapt" dump badging "dist/$apk" > "$work/badging.txt"
+          grep -F "package: name='com.audidash.companion'" "$work/badging.txt"
+          grep -F "sdkVersion:'26'" "$work/badging.txt"
+          grep -F "targetSdkVersion:'35'" "$work/badging.txt"
+          cat "$work/verification.txt"
+          {
+            echo "Release: $RELEASE_TAG"
+            echo "Corresponding source commit: $(git rev-parse HEAD)"
+            echo "$kind"
+            cat "$work/badging.txt" "$work/verification.txt"
+          } > "dist/${apk%.apk}-BUILD.txt"
+          (cd dist; sha256sum "$apk" "${apk%.apk}-BUILD.txt" > "${apk%.apk}-SHA256SUMS")
+      - name: Attach verified APK and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          PREVIEW: ${{ inputs.preview }}
+        run: |
+          if [ "$PREVIEW" = true ]; then stem=AudiDash-preview; else stem=AudiDash; fi
+          gh release upload "$RELEASE_TAG" "dist/$stem.apk" "dist/$stem-BUILD.txt" "dist/$stem-SHA256SUMS" --repo "$GITHUB_REPOSITORY"

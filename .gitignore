@@ -22,3 +22,5 @@ dist/
 build/
 .gradle/
 local.properties
+*.p12
+*.pfx
