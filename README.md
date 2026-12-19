@@ -125,3 +125,7 @@ python3 deploy/check-clean.py
 On Debian/Ubuntu, install the image-tool dependencies specified in `.github/workflows/release.yml` then run `bash deploy/build-vhdx.sh dist` and `bash deploy/smoke-vhdx.sh dist/AudiDash.vhdx`. The builder downloads the official Debian cloud image and verifies the published SHA-512 checksum, installs the curated app source in that image, clears machine-specific state, converts to dynamic VHDX and validates boot on a throwaway overlay. A GitHub Actions release workflow publishes the VHDX, checksums, deployment script, source archive and base image provenance only when all tests and the UEFI boot smoke test pass. The boot test does not modify the published disk.
 
 See [CHANGELOG](CHANGELOG.md), [SECURITY](SECURITY.md), [contributing notes](CONTRIBUTING.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+
+## License
+
+AudiDash source code is licensed under the **GNU General Public License, version 3 (GPL-3.0-only)**. See [LICENSE](LICENSE). The distribution's corresponding AudiDash source and build/deployment scripts are supplied in the same GitHub release as the VHDX. Debian and other included software retain their respective licenses; see the notices and guest package copyright files.

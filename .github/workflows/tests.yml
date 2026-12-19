@@ -6,7 +6,7 @@ jobs:
   tests:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: python3 -m unittest discover -q
       - run: |
           for f in test_*_ui.js; do node "$f"; done

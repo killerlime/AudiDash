@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Validate source and synthetic data tests
         run: |
           python3 -m unittest discover -q
@@ -28,7 +28,7 @@ jobs:
       - name: Install image tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends qemu-utils qemu-system-x86 ovmf libguestfs-tools cloud-image-utils
+          sudo apt-get install -y --no-install-recommends qemu-utils qemu-system-x86 ovmf libguestfs-tools cloud-image-utils debian-archive-keyring
       - name: Build clean Debian VHDX
         run: bash deploy/build-vhdx.sh dist
       - name: Validate UEFI boot and fresh dashboard
