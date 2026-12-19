@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#181716">
+<title>AudiDash</title>
+<link rel="stylesheet" href="/app.css?v=heritage-myaudi-4">
+<link rel="stylesheet" href="/maintenance-ocr.css?v=1">
+<link rel="stylesheet" href="/about.css?v=2">
+<link rel="stylesheet" href="/tuning.css?v=2">
+<link rel="stylesheet" href="/health.css?v=1">
+<link rel="stylesheet" href="/garage-records.css?v=1">
+<link rel="stylesheet" href="/live.css?v=1">
+<link rel="stylesheet" href="/garage-nav.css?v=2">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#overview" aria-label="AudiDash home">
+      <div class="brand-mark">AD</div>
+      <div><strong>AudiDash</strong><small>VEHICLE WORKSPACE</small></div>
+    </a>
+    <div class="vehicle-pocket"><span class="vehicle-dot"></span><div><strong id="nav-vehicle">2018 SQ5</strong><small id="nav-tune">Vehicle profile</small></div></div>
+    <nav id="side-nav" aria-label="Main navigation"></nav>
+    <div class="sidebar-bottom"><div class="sync-mini"><span class="status-dot" id="side-sync-dot"></span><span id="side-sync">Checking connection</span></div><button class="btn ghost full" id="sidebar-sync"><span data-icon="refresh"></span> LAN sync</button></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <a class="mobile-brand" href="#overview"><span class="brand-mark compact">AD</span><strong>AudiDash</strong></a>
+      <div class="crumb"><span>Garage</span><span class="chevron">/</span><strong id="crumb-page">Overview</strong></div>
+      <div class="top-actions"><span id="connection-badge" class="pill neutral"><span class="status-dot"></span> Checking</span><button class="btn primary" id="import-top"><span data-icon="upload"></span><span>Import logs</span></button></div>
+    </header>
+    <section id="page" class="content" tabindex="-1" aria-live="polite"><div class="loading-panel"><div class="spinner"></div><p>Loading garage…</p></div></section>
+  </main>
+</div>
+<nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation"></nav>
+<input type="file" id="import-files" accept=".csv,.brc,.CSV,.BRC,text/csv,application/octet-stream" multiple hidden>
+<div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+<dialog id="maintenance-dialog" class="dialog">
+  <form id="maintenance-form" method="dialog">
+    <div class="dialog-head"><div><h2>Log service</h2><p>Keep a record of work completed on your vehicle.</p></div><button type="button" class="icon-btn" id="close-maintenance" aria-label="Close">×</button></div>
+    <div class="form-grid">
+      <label class="span-2">Service<select id="maintenance-service-preset" required aria-controls="maintenance-service-custom">
+        <option value="" selected disabled>Select a service…</option>
+        <optgroup label="Routine service &amp; filters">
+          <option value="Engine oil &amp; filter">Oil change (engine oil &amp; filter)</option>
+          <option value="Engine oil top-up">Engine oil top-up</option>
+          <option value="Oil filter replacement only">Oil filter replacement only</option>
+          <option value="Cabin air filter">Cabin air filter</option>
+          <option value="Engine air filter replacement">Engine air filter replacement</option>
+          <option value="Engine air filter cleaning / service">Engine air filter cleaning / service</option>
+          <option value="Spark plugs">Spark plugs</option>
+          <option value="Ignition coils">Ignition coils</option>
+          <option value="Scheduled maintenance / inspection">Scheduled maintenance / inspection</option>
+        </optgroup>
+        <optgroup label="Fluids &amp; drivetrain">
+          <option value="Brake fluid">Brake fluid</option>
+          <option value="Coolant flush / replacement">Coolant flush / replacement</option>
+          <option value="Coolant top-up">Coolant top-up</option>
+          <option value="Transmission fluid &amp; filter">Transmission fluid &amp; filter</option>
+          <option value="Transmission fluid service">Transmission fluid service</option>
+          <option value="Front differential fluid">Front differential fluid</option>
+          <option value="Rear differential fluid">Rear differential fluid</option>
+          <option value="Transfer case / center differential fluid">Transfer case / center differential fluid</option>
+          <option value="Washer fluid refill">Washer fluid refill</option>
+          <option value="Fuel system service">Fuel system service</option>
+        </optgroup>
+        <optgroup label="Tires &amp; wheels">
+          <option value="Tire replacement (all four)">Tire replacement (all four)</option>
+          <option value="Tire replacement (front)">Tire replacement (front)</option>
+          <option value="Tire replacement (rear)">Tire replacement (rear)</option>
+          <option value="Individual tire replacement">Individual tire replacement</option>
+          <option value="Seasonal tire / wheel swap">Seasonal tire / wheel swap</option>
+          <option value="Tire rotation">Tire rotation</option>
+          <option value="Tire balancing">Tire balancing</option>
+          <option value="Wheel alignment">Wheel alignment</option>
+          <option value="Tire puncture repair">Tire puncture repair</option>
+          <option value="TPMS sensor replacement">TPMS sensor replacement</option>
+          <option value="Valve stems">Valve stems</option>
+        </optgroup>
+        <optgroup label="Brakes">
+          <option value="Front brake pads">Front brake pads</option>
+          <option value="Rear brake pads">Rear brake pads</option>
+          <option value="Front brake rotors">Front brake rotors</option>
+          <option value="Rear brake rotors">Rear brake rotors</option>
+          <option value="Front brake pads &amp; rotors">Front brake pads &amp; rotors</option>
+          <option value="Rear brake pads &amp; rotors">Rear brake pads &amp; rotors</option>
+          <option value="Brake pad wear sensors">Brake pad wear sensors</option>
+          <option value="Brake caliper service">Brake caliper service</option>
+          <option value="Brake hoses / lines">Brake hoses / lines</option>
+          <option value="Parking brake service">Parking brake service</option>
+        </optgroup>
+        <optgroup label="Visibility &amp; electrical">
+          <option value="Front wiper blades">Front wiper blades</option>
+          <option value="Rear wiper blade">Rear wiper blade</option>
+          <option value="Wiper blade replacement (all)">Wiper blade replacement (all)</option>
+          <option value="Washer jets / pump">Washer jets / pump</option>
+          <option value="12V battery replacement">12V battery replacement</option>
+          <option value="Key fob battery">Key fob battery</option>
+          <option value="Exterior lighting / bulbs">Exterior lighting / bulbs</option>
+          <option value="Interior lighting / bulbs">Interior lighting / bulbs</option>
+        </optgroup>
+        <optgroup label="Engine &amp; cooling wear items">
+          <option value="Accessory / serpentine belt">Accessory / serpentine belt</option>
+          <option value="Belt tensioner / idler pulley">Belt tensioner / idler pulley</option>
+          <option value="PCV / crankcase ventilation">PCV / crankcase ventilation</option>
+          <option value="Engine mounts">Engine mounts</option>
+          <option value="Transmission mount">Transmission mount</option>
+          <option value="Coolant hoses">Coolant hoses</option>
+          <option value="Water pump">Water pump</option>
+          <option value="Thermostat">Thermostat</option>
+          <option value="Fuel pump">Fuel pump</option>
+          <option value="Fuel injectors">Fuel injectors</option>
+        </optgroup>
+        <optgroup label="Suspension, steering &amp; driveline">
+          <option value="Shock absorbers / struts">Shock absorbers / struts</option>
+          <option value="Springs / spring seats">Springs / spring seats</option>
+          <option value="Control arms / bushings">Control arms / bushings</option>
+          <option value="Ball joints">Ball joints</option>
+          <option value="Tie rods / steering components">Tie rods / steering components</option>
+          <option value="Sway bar links / bushings">Sway bar links / bushings</option>
+          <option value="Wheel bearings / hubs">Wheel bearings / hubs</option>
+          <option value="CV joints / boots">CV joints / boots</option>
+          <option value="Driveshaft center support bearing">Driveshaft center support bearing</option>
+          <option value="Driveshaft coupling / mounts">Driveshaft coupling / mounts</option>
+          <option value="Differential mounts / bushings">Differential mounts / bushings</option>
+        </optgroup>
+        <optgroup label="Other">
+          <option value="Air conditioning service">Air conditioning service</option>
+          <option value="Door / sunroof seals">Door / sunroof seals</option>
+          <option value="Underbody / corrosion protection">Underbody / corrosion protection</option>
+          <option value="Multi-item service / inspection">Multi-item service / inspection</option>
+        </optgroup>
+        <option value="__custom__">Other / custom service…</option>
+      </select></label>
+      <div id="maintenance-service-custom" class="span-2" hidden><label>Describe service<input name="service" placeholder="e.g. Replace rear hatch struts" maxlength="130"></label></div>
+      <label>Date<input name="date" type="date" required></label>
+      <label>Odometer (miles)<input name="odometer" type="number" min="0" max="999999" step="1" placeholder="Optional"></label>
+      <label>Cost ($)<input name="cost" type="number" min="0" step="0.01" placeholder="Optional"></label>
+      <label class="span-2">Work performed<textarea name="details" maxlength="2500" rows="3" placeholder="Parts, fluids, labor, or measurements"></textarea></label>
+      <label class="span-2">Notes<textarea name="notes" maxlength="2500" rows="2" placeholder="Optional"></textarea></label>
+    </div>
+    <div class="dialog-footer"><button class="btn ghost" type="button" id="cancel-maintenance">Cancel</button><button class="btn primary" type="submit">Save service</button></div>
+  </form>
+</dialog>
+<script src="/maintenance-service.js?v=1" defer></script>
+<script src="/maintenance-ocr.js?v=2" defer></script>
+<script src="/about.js?v=2" defer></script>
+<script src="/tuning.js?v=2" defer></script>
+<script src="/health.js?v=1" defer></script>
+<script src="/garage-records.js?v=2" defer></script>
+<script src="/live.js?v=1" defer></script>
+<script src="/app.js?v=audidash-1-0" defer></script>
+</body>
+</html>

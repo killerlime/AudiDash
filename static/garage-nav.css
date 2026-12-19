@@ -1,0 +1,18 @@
+/* Shared responsive navigation for every garage page. */
+.sidebar .brand,.sidebar .vehicle-pocket,.sidebar-bottom{flex-shrink:0}
+#side-nav{min-height:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin}
+.sidebar .nav-list{gap:4px;padding:2px}
+.sidebar .nav-button{padding-top:10px;padding-bottom:10px}
+.overview-tool{display:flex;align-items:center;gap:12px;min-width:0;padding:15px;min-height:94px}
+.overview-tool:hover{border-color:var(--heritage-accent)}
+.overview-tool>div{min-width:0;flex:1}
+.overview-tool>svg{color:var(--dim);flex:none}
+.overview-tool p{color:var(--muted);font-size:12px;margin:5px 0 0;line-height:1.4}
+.overview-tool strong{font-size:14px}
+@media(max-width:960px){.sidebar .nav-button{padding-top:12px;padding-bottom:12px}}
+@media(max-width:760px){
+ .mobile-nav{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+ .mobile-nav .nav-button{flex:1 0 max(56px,calc(100% / 12));min-width:56px;padding:6px 2px;font-size:10px;min-height:52px;white-space:nowrap}
+ .mobile-nav .nav-button.active{background:#402f29;color:var(--heritage-accent)}
+ .overview-tools{grid-template-columns:1fr}
+}

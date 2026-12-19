@@ -1,0 +1,288 @@
+{
+  "as_of": "2026-12-17",
+  "vehicle": "Reference platform: 2018 Audi SQ5 B9 3.0T EA839 · quattro / 8-speed Tiptronic",
+  "installation": {
+    "ecu": "Not configured",
+    "tcu": "Not configured",
+    "hardware": "Not configured",
+    "fuel": "Not configured",
+    "verification_note": "Reference data only. Enter your own vehicle and calibration details under Vehicle & settings. Do not assume this tune is installed."
+  },
+  "ecu": {
+    "title": "APR Stage 1 · E60–E85 engine calibration",
+    "part_number": "ECU-30T-EA839-B9 / SW100018-01",
+    "metrics": [
+      {
+        "label": "Peak engine horsepower (APR estimate)",
+        "stock": 369,
+        "tuned": 491,
+        "unit": "hp",
+        "notes": "APR's own stock baseline versus the current E60–E85 Stage 1 claim; crank output estimated from wheel-dyno measurements, not a dyno of your vehicle."
+      },
+      {
+        "label": "Peak engine torque (APR estimate)",
+        "stock": 394,
+        "tuned": 629,
+        "unit": "lb-ft",
+        "notes": "APR's stock reference and Stage 1 published engine torque; the peaks may occur at different RPM."
+      }
+    ],
+    "reference": [
+      {
+        "label": "Factory-rated engine power",
+        "stock": 354,
+        "tuned": 491,
+        "unit": "hp",
+        "notes": "2018 U.S. Audi brochure rating versus APR estimated crank claim (different methods, illustrative only)."
+      },
+      {
+        "label": "Factory-rated engine torque",
+        "stock": 369,
+        "tuned": 629,
+        "unit": "lb-ft",
+        "notes": "2018 U.S. Audi brochure rating versus APR estimated crank claim (different methods, illustrative only)."
+      }
+    ],
+    "fuel_table": [
+      {
+        "fuel": "91 AKI",
+        "hp": 411,
+        "torque": 551,
+        "notes": "Separate 91-octane map"
+      },
+      {
+        "fuel": "93 AKI",
+        "hp": 428,
+        "torque": 567,
+        "notes": "Separate 93-octane map"
+      },
+      {
+        "fuel": "100 AKI",
+        "hp": 438,
+        "torque": 573,
+        "notes": "Separate race-fuel map"
+      },
+      {
+        "fuel": "104 AKI",
+        "hp": 450,
+        "torque": 596,
+        "notes": "Separate race-fuel map"
+      },
+      {
+        "fuel": "E60–E85",
+        "hp": 491,
+        "torque": 629,
+        "notes": "Your reported calibration"
+      }
+    ],
+    "changes": [
+      {
+        "label": "Output / torque model",
+        "stock": "Factory calibration for original rated output",
+        "tuned": "Recalibrated engine load and torque delivery",
+        "notes": "APR publishes up to 491 hp / 629 lb-ft on its ethanol Stage 1 map."
+      },
+      {
+        "label": "Boost / turbo control",
+        "stock": "Factory requested load and pressure control",
+        "tuned": "Reworked boost, torque and turbo control for higher output",
+        "notes": "APR does not publish a fixed Stage 1 E85 gauge-boost target in the cited documents; actual pressure depends on RPM, barometric pressure, temperature and load."
+      },
+      {
+        "label": "Fuel and ignition",
+        "stock": "Factory-approved gasoline calibration",
+        "tuned": "Dedicated E60–E85 calibration; revised mixture, timing and torque strategy",
+        "notes": "Not a full flex-fuel conversion. Actual ethanol content must match the installed calibration; fuel-trim estimates are not a fuel-composition measurement."
+      },
+      {
+        "label": "Turbo / driveline protection",
+        "stock": "Factory protection and intervention logic",
+        "tuned": "Revised protection for turbo operating conditions, knock/LSPI and driveline loading",
+        "notes": "APR describes protection changes; these do not guarantee that components cannot fail."
+      },
+      {
+        "label": "Temperature and fueling limits",
+        "stock": "Original thermal and fueling safeguards",
+        "tuned": "Retuned intervention for charge-air, coolant/oil temperature, lambda, pressure and fuel-system limits",
+        "notes": "Watch logged intake temperatures, actual vs requested lambda and rail pressure rather than assuming full output at all times."
+      },
+      {
+        "label": "Launch and torque delivery",
+        "stock": "Original factory acceleration and launch strategy",
+        "tuned": "Faster torque response and revised launch boost/driveline strategy",
+        "notes": "Feature description only. No acceleration time is claimed for the reference vehicle."
+      },
+      {
+        "label": "Engine speed limits",
+        "stock": "Factory standing and operating rev limits",
+        "tuned": "Raised standing limit; additional rev range available with matching transmission calibration",
+        "notes": "Exact installed RPM limit is not published for the individual ECU/TCU software configuration."
+      },
+      {
+        "label": "Exhaust flap / sound",
+        "stock": "Original valve and crackle strategies",
+        "tuned": "Revised exhaust valve scheduling and protection for crackle behavior",
+        "notes": "Actual behavior depends on software/options and hardware."
+      },
+      {
+        "label": "Start-stop and display",
+        "stock": "Factory start-stop defaults and power/torque gauge scaling",
+        "tuned": "Start-stop defaults off; recalibrated factory performance gauges",
+        "notes": "Dashboard values are modeled, not an independent dyno."
+      },
+      {
+        "label": "Physical hardware",
+        "stock": "Original turbo, injection and drivetrain hardware",
+        "tuned": "Stage 1 is software-only with stock turbo/hardware supported",
+        "notes": "APR supports additional bolt-ons, but none are assumed installed here."
+      }
+    ],
+    "notes": [
+      "APR lists a maximum wheel gain of +171 AWHP and +249 AW lb-ft at individual points on its E60–E85 dyno curves. Those are not the differences between the two peak crank estimates; do not add them to Audi's factory ratings.",
+      "Audi's U.S. 2018 brochure specifies 354 hp and 369 lb-ft; APR's general product table quotes Audi as 349 hp and 369 lb-ft (different horsepower convention/reference), and separately reports its own 369 hp / 394 lb-ft stock estimate. The primary comparison uses the matched APR test reference.",
+      "The stock U.S. brochure quotes 0–60 mph in 5.1 seconds. No measured tuned 0–60 time or vehicle dyno is supplied; recorded sessions below are observations, not proof of a full-power run.",
+      "APR revised its B9 Stage 1 software in June 2022. Older tune files can have different published output and behavior; an APR receipt, dealer verification or read-only ECU/TCU identification would help establish the installed revision."
+    ],
+    "wheel_metrics": [
+      {
+        "label": "Peak wheel horsepower",
+        "stock": 321,
+        "tuned": 447,
+        "unit": "AWHP",
+        "notes": "Measured stock versus tuned wheel peaks from APR’s V2.x B9 S4/S5 E85 development dyno chart. This is an APR test-car reference, not a dyno of your vehicle."
+      },
+      {
+        "label": "Peak wheel torque",
+        "stock": 337,
+        "tuned": 576,
+        "unit": "AW lb-ft",
+        "notes": "Measured wheel torque from the same APR chart; separate from estimated crank torque."
+      }
+    ]
+  },
+  "tcu": {
+    "title": "APR Stage 1 AL552 · ZF 8HP55 Tiptronic software",
+    "part_number": "TCU-AL552 / SW200002-01",
+    "metrics": [],
+    "changes": [
+      {
+        "label": "Transmission / gearing",
+        "stock": "ZF 8HP55 / Audi AL552, 8-speed automatic",
+        "tuned": "Same factory 8-speed hardware and ratios",
+        "notes": "Software changes shifting behavior, not the physical gear ratios."
+      },
+      {
+        "label": "Allowable input torque",
+        "stock": "Factory transmission torque management",
+        "tuned": "Raised permissible torque to better accommodate tuned engine output",
+        "notes": "APR does not publish a numerical stock or tuned torque threshold. Engine output is not the transmission torque-capacity rating."
+      },
+      {
+        "label": "Clutch pressure",
+        "stock": "Factory hydraulic control",
+        "tuned": "More available clamping force when required, using load-dependent pressure",
+        "notes": "APR says pressure/current remain dynamic rather than maximum all the time; no numeric pressure change is published."
+      },
+      {
+        "label": "Upshift / downshift time",
+        "stock": "Factory shift timing by mode and load",
+        "tuned": "Quicker shifts, including more assertive high-load shifts",
+        "notes": "APR does not provide an installed shift-time measurement in milliseconds."
+      },
+      {
+        "label": "Daily-driving shift strategy",
+        "stock": "Original part-throttle and low-load strategies",
+        "tuned": "Revised low-load shifts for smoother daily driving",
+        "notes": "Characteristics may vary by drive mode and adaptation state."
+      },
+      {
+        "label": "High-load shift points",
+        "stock": "Shift points matched to factory engine power band",
+        "tuned": "Reoptimized for the APR-tuned stock turbo; separate big-turbo calibration available",
+        "notes": "Exact shift RPM per gear is not published for the installed tune."
+      },
+      {
+        "label": "Shift torque coordination",
+        "stock": "Original ECU/TCU torque intervention",
+        "tuned": "Revised torque reduction and restoration for shifts",
+        "notes": "Intended to improve consistency and acceleration under load, not to eliminate every possible shift issue."
+      },
+      {
+        "label": "AMAX",
+        "stock": "Factory maximum-acceleration strategy",
+        "tuned": "APR enables maximum-acceleration shift strategy across all gears",
+        "notes": "Calibration comparison; no measured acceleration improvement assumed."
+      },
+      {
+        "label": "Manual mode",
+        "stock": "Factory forced 1→2 automatic upshift behavior",
+        "tuned": "APR disables automatic 1→2 upshift in manual mode",
+        "notes": "Driver remains responsible for appropriate operation; safety limits still apply."
+      },
+      {
+        "label": "Redline coordination",
+        "stock": "Factory software engine/transmission RPM constraints",
+        "tuned": "Works with APR ECU's revised rev range; higher RPM option specifically for big-turbo software",
+        "notes": "Your hardware is reported stock turbo; big-turbo settings are not attributed to this car."
+      },
+      {
+        "label": "Power contribution",
+        "stock": "Engine determines produced power",
+        "tuned": "Optimizes transfer of available engine torque and shifting",
+        "notes": "No independent TCU horsepower or torque gain is specified; do not add a second power increase to the ECU figures."
+      }
+    ],
+    "notes": [
+      "APR lists the AL552 family as its Stage 1 TCU product and offers stock-turbo and big-turbo shift maps. The exact installed file and software revision have not been verified.",
+      "APR's current ECU calibration does not require a transmission tune to achieve its full advertised engine torque. The TCU upgrade instead changes the transmission's torque handling, clutch control and shift strategy; APR recommends the paired calibration for best results.",
+      "No public APR table supplies exact per-gear shift RPM, numerical torque cap, clutch pressure, measured shift duration, or independent TCU-only acceleration gains for this setup. These are intentionally left unspecified rather than invented."
+    ]
+  },
+  "sources": [
+    {
+      "name": "APR ECU upgrade · 3.0T EA839 B9",
+      "url": "https://www.goapr.com/products/software/ultralink/parts/ECU-30T-EA839-B9",
+      "notes": "Current Stage 1 E60–E85 ratings, other fuel maps, stock reference, features and compatibility."
+    },
+    {
+      "name": "APR ECU Stage 1 E85 dyno · estimated engine output",
+      "url": "https://images.goapr.com/30t_ea839_b9_s0_vs_s1_v2_e85_c.png",
+      "notes": "APR-hosted V2.x comparative crank-estimate chart."
+    },
+    {
+      "name": "APR ECU Stage 1 E85 dyno · wheel output",
+      "url": "https://images.goapr.com/30t_ea839_b9_s0_vs_s1_v2_e85_w.png",
+      "notes": "APR-hosted V2.x wheel-dyno curve; measured wheel values and estimated crank figures are separate bases."
+    },
+    {
+      "name": "APR TCU upgrade · AL552 ZF 8HP55",
+      "url": "https://www.goapr.com/products/software/tcu_upgrade/parts/TCU-AL552",
+      "notes": "Official transmission-calibration features and restrictions."
+    },
+    {
+      "name": "APR V2.0 ECU release",
+      "url": "https://www.goapr.com/blog/post/apr_b9_s4_s5_sq5_ecu_upgrade_version_2_0_now_available_/",
+      "notes": "June 16, 2022 software revision announcement; actual calibration varies by vehicle."
+    },
+    {
+      "name": "Audi U.S. 2018 Q5/SQ5 brochure",
+      "url": "https://s3.amazonaws.com/cdn.autoipacket.com/brochures/audi/2018/2018-audi-q5.pdf#page=18",
+      "notes": "Manufacturer's original stock engine ratings and acceleration reference, from an archived brochure."
+    },
+    {
+      "name": "APR fuel guide",
+      "url": "https://www.goapr.com/support/fuel_guide/",
+      "notes": "Required fuel quality and ethanol map operating bounds; seasonal pump E85 can fall below E60."
+    },
+    {
+      "name": "APR ECU/TCU software repository",
+      "url": "https://www.goapr.com/ecu_and_tcu_tune_pricing_repository/",
+      "notes": "APR lists the AL552 transmission upgrade as the Stage 1 TCU product."
+    }
+  ],
+  "notes": [
+    "Factory ratings and APR reference charts use test procedures and vehicles that can differ. The reference figures are not guaranteed results for the reference vehicle; peak values are not simultaneous operating points.",
+    "APR's Stage 1 ethanol map is specified for E60–E85. Pump ethanol content varies by season and station; verify actual concentration with a suitable measurement and follow APR documentation. Do not infer that a logged estimated ethanol % is a verified flex-fuel sensor.",
+    "No tune, ECU or TCU configuration is changed through this page. Any VCDS verification should remain read-only; AudiDash does not perform vehicle coding."
+  ]
+}
